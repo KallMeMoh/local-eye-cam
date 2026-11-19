@@ -5,6 +5,9 @@ from project.core.camera import Camera
 from project.constants import API_PORT
 from project.api.server import Server
 
+
+
+
 def main():
   logging.basicConfig(
     level=logging.DEBUG,
@@ -27,6 +30,9 @@ def main():
     )
   finally:
     camera.release()
+
+
+ 
 
 if __name__ == "__main__":
   main()
