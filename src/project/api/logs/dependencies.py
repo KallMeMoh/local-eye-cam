@@ -8,12 +8,12 @@ from .service import AuditLogService
 
 
 def get_auditlog_repository(
-    session: Session = Depends(get_session),
+  session: Session = Depends(get_session),
 ) -> IAuditLogRepository:
-    raise NotImplementedError   
+  raise NotImplementedError   
 
 
 def get_auditlog_service(
-    repo: IAuditLogRepository = Depends(get_auditlog_repository),
+  repo: IAuditLogRepository = Depends(get_auditlog_repository),
 ) -> AuditLogService:
-    return AuditLogService(repo)
+  return AuditLogService(repo)

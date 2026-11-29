@@ -35,8 +35,5 @@ def main():
     camera.release()
     engine.dispose()
 
-
- 
-
 if __name__ == "__main__":
   main()
