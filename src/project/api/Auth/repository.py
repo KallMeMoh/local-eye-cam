@@ -1,5 +1,10 @@
 from abc import ABC, abstractmethod
+from __future__ import annotations
+from typing import TYPE_CHECKING
 
+# temporary
+if TYPE_CHECKING:
+    from project.storage import User
 
 class IAuthRepository(ABC):
     @abstractmethod
