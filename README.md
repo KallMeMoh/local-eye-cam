@@ -1,8 +1,5 @@
 # How to run
-```
-uv run --env-file .env local-eye
-<!-- uv run local-eye -->
-```
+
 
 
 1. generate new key by write :
