@@ -27,10 +27,14 @@ class RegistrationRequest(BaseModel):
 
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes= True)
-
     username: str
     first_name: str
     last_name: str
+
+
+class Loginrequest(BaseModel):
+      username: str
+      password :str
 
 class TokenResponse(BaseModel):
     access_token: str
