@@ -8,16 +8,10 @@ router= APIRouter(prefix="/api/auth" , tags=["auth"])
 
 authservice = Annotated[AuthService , Depends(get_auth_service)]
 
-
-
 @router.post("/owner" , response_model= AuthResponse , status_code=status.HTTP_201_CREATED)
 def register_owner(userdata : RegistrationRequest , service: authservice):
-    return service.register_owner(userdata)
+  return service.register_owner(userdata)
 
 @router.post("/login" , response_model= AuthResponse)
 def login(userdata: Loginrequest , service:authservice):
-    return service.login(userdata)
-
-
-
-
+  return service.login(userdata)

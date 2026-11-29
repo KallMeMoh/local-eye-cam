@@ -15,6 +15,3 @@ def Server(camera: Camera) -> FastAPI:
     return "pong"
 
   return app
-
- 
- 
