@@ -1,7 +1,9 @@
 from firebase_admin import get_app, initialize_app, credentials, messaging
+from sqlalchemy.orm import Session, sessionmaker
 
 class PushNotifier:
-  def __init__(self, key_path: str) -> None:
+  def __init__(self, key_path: str, SessionFactory: sessionmaker[Session]) -> None:
+    self.sessionFactory: sessionmaker[Session] = SessionFactory
     try:
       _ = get_app()
     except ValueError:
@@ -11,12 +13,21 @@ class PushNotifier:
     self,
     title: str,
     body: str,
-    topic: str = "all",
     data: dict[str, str] | None = None,
-  ) -> str:
-    msg = messaging.Message(
+  ) -> None:
+    msg = messaging.MulticastMessage(
+      tokens=self.get_users_fcm_token,
       notification=messaging.Notification(title=title, body=body),
       data=data or {},
-      topic=topic,
     )
-    return messaging.send(msg)
+    
+    try:
+      _ = messaging.send_each_for_multicast(multicast_message=msg)
+    finally:
+      return
+
+  # If we happen to need another method that uses the session 
+  # I say we move them to a repository layer
+  def get_users_fcm_token(self) -> list[str]:
+    with self.sessionFactory() as _:
+      raise NotImplementedError("[Storage] implement getting and returning the fcm token of every user that has fcm token not null")
