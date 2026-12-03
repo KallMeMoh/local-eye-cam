@@ -2,12 +2,10 @@ import logging
 import uvicorn
 
 from project.core.camera import Camera
-from project.constants import API_PORT
+from project.constants import API_PORT, FCM_KEY_PATH
 from project.api.server import Server
-from project.storage.database import engine, init_db 
-
-
-
+from project.core.notifier import PushNotifier
+from project.storage.database import SessionFactory, engine, init_db 
 
 def main():
   logging.basicConfig(
@@ -17,8 +15,16 @@ def main():
 
   init_db()
 
-  camera = Camera(0)
-  app = Server(camera=camera)
+  push_notifier: PushNotifier = PushNotifier(  # pyright: ignore[reportUnusedVariable] temporarily
+    key_path=FCM_KEY_PATH, 
+    SessionFactory=SessionFactory
+  )
+  # Camera depends on push notifier but I think I will pass
+  # it after Camera migrated from opencv to picamera2
+  camera = Camera(0) 
+  app = Server(camera=camera) 
+  # If the backend ever needs the push notifier we'll pass 
+  # it just like camera and attach it on app.state
 
   try:
     uvicorn.run(
