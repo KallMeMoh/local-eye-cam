@@ -22,6 +22,7 @@ class Camera:
     )
     self._cam.start(config=config)
 
+    # when the model detects motion we'll have 1 second earlier of the footage
     self._diskGate = CircularOutput2(buffer_duration_ms=1000)
     self._streamGate = CircularOutput2(buffer_duration_ms=0)
 
@@ -36,10 +37,13 @@ class Camera:
     self._diskGate.open_output(PyavOutput(output_name=f"{epoch}.mp4"))
 
   def stop_recording(self):
+    # TODO: we'll need to save metadata about the clip in db
     self._diskGate.close_output()
 
   def get_latest_frame(self):
     return self._cam.capture_array("lores")
 
   def release(self):
+    self._diskGate.stop()
+    self._streamGate.stop()
     self._cam.close()
