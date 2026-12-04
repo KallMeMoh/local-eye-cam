@@ -2,7 +2,7 @@ from time import time
 from typing import final
 
 from picamera2 import Picamera2
-from picamera2.outputs import CircularOutput2, PyavOutput
+from picamera2.outputs import CircularOutput2, Output, PyavOutput
 
 @final
 class Camera: 
@@ -23,6 +23,13 @@ class Camera:
     self._cam.start(config=config)
 
     self._diskGate = CircularOutput2(buffer_duration_ms=1000)
+    self._streamGate = CircularOutput2(buffer_duration_ms=0)
+
+  def attach_stream(self, stream: Output):
+    self._streamGate.open_output(stream)
+
+  def remove_stream(self):
+    self._streamGate.close_output()
 
   def start_recording(self):
     epoch = int(time())
