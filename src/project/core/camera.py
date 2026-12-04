@@ -1,6 +1,8 @@
+from time import time
 from typing import final
 
 from picamera2 import Picamera2
+from picamera2.outputs import CircularOutput2, PyavOutput
 
 @final
 class Camera: 
@@ -19,6 +21,15 @@ class Camera:
       controls={"FrameRate": 30.0}
     )
     self._cam.start(config=config)
+
+    self._diskGate = CircularOutput2(buffer_duration_ms=1000)
+
+  def start_recording(self):
+    epoch = int(time())
+    self._diskGate.open_output(PyavOutput(output_name=f"{epoch}.mp4"))
+
+  def stop_recording(self):
+    self._diskGate.close_output()
 
   def get_latest_frame(self):
     return self._cam.capture_array("lores")
