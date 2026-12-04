@@ -1,7 +1,8 @@
-from asyncio import AbstractEventLoop, Queue
+from asyncio import AbstractEventLoop, Queue, get_running_loop
+from contextlib import asynccontextmanager
 from typing import override
 
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from picamera2.outputs import Output
 
 from project.core.camera import Camera
@@ -40,11 +41,39 @@ class StreamOutput(Output):
     self._queues.discard(q)
 
 def Server(camera: Camera) -> FastAPI:
-  app = FastAPI()
+  stream_output = StreamOutput()
+
+  @asynccontextmanager
+  async def lifespan(_: FastAPI):
+    stream_output.bind_loop(get_running_loop())
+
+    try:
+      camera.attach_stream(stream_output)
+      yield
+    finally:
+      camera.remove_stream()
+      stream_output.unbind_loop()
+
+  app = FastAPI(lifespan=lifespan)
 
   app.state.camera = camera
 
   app.include_router(auth_router)
+
+  @app.websocket("/stream")
+  async def stream(ws: WebSocket):
+    # TODO: check th token
+    await ws.accept()
+    queue: Queue[bytes] = Queue[bytes](maxsize=1)
+    stream_output.subscribe(queue)
+    try:
+      while True:
+        frame = await queue.get()
+        await ws.send_bytes(frame)
+    except WebSocketDisconnect:
+      pass
+    finally:
+      stream_output.unsubscribe(queue)
 
   @app.get("/ping")
   def ping():
