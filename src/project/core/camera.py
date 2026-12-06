@@ -24,7 +24,7 @@ class Camera:
 
     # when the model detects motion we'll have 1 second earlier of the footage
     self._diskGate = CircularOutput2(buffer_duration_ms=1000)
-    self._streamGate = CircularOutput2(buffer_duration_ms=0)
+    self._streamGate = CircularOutput2(buffer_duration_ms=10)
 
     self._cam.start_recording(
       name="main",
