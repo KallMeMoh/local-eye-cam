@@ -52,6 +52,4 @@ class Camera:
 
   def release(self):
     self._cam.stop_recording()
-    self._diskGate.stop()
-    self._streamGate.stop()
     self._cam.close()
