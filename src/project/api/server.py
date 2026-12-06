@@ -46,9 +46,9 @@ def Server(camera: Camera) -> FastAPI:
   @asynccontextmanager
   async def lifespan(_: FastAPI):
     stream_output.bind_loop(get_running_loop())
+    camera.attach_stream(stream_output)
 
     try:
-      camera.attach_stream(stream_output)
       yield
     finally:
       camera.remove_stream()
