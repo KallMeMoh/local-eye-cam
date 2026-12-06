@@ -2,6 +2,7 @@ from time import time
 from typing import final
 
 from picamera2 import Picamera2
+from picamera2.encoders import MJPEGEncoder
 from picamera2.outputs import CircularOutput2, Output, PyavOutput
 
 @final
@@ -20,11 +21,17 @@ class Camera:
       },
       controls={"FrameRate": 30.0}
     )
-    self._cam.start(config=config)
 
     # when the model detects motion we'll have 1 second earlier of the footage
     self._diskGate = CircularOutput2(buffer_duration_ms=1000)
     self._streamGate = CircularOutput2(buffer_duration_ms=0)
+
+    self._cam.start_recording(
+      name="main",
+      encoder= MJPEGEncoder(),
+      output=[self._streamGate, self._diskGate],
+      config=config
+    )
 
   def attach_stream(self, stream: Output):
     self._streamGate.open_output(stream)
@@ -46,4 +53,5 @@ class Camera:
   def release(self):
     self._diskGate.stop()
     self._streamGate.stop()
+    self._cam.stop_recording()
     self._cam.close()
