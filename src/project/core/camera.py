@@ -51,7 +51,7 @@ class Camera:
     return self._cam.capture_array("lores")
 
   def release(self):
+    self._cam.stop_recording()
     self._diskGate.stop()
     self._streamGate.stop()
-    self._cam.stop_recording()
     self._cam.close()
