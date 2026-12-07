@@ -10,14 +10,18 @@ def validate_password_strength(value: str) -> str:
     raise ValueError("Password must contain at least one symbol")
   return value
 
-Password_validation = Annotated[str, Field(min_length=8 , max_length=40 ) , AfterValidator(validate_password_strength)]
+Password_validation = Annotated[
+  str, 
+  Field(min_length=8 , max_length=40 ) ,
+  AfterValidator(validate_password_strength)
+]
 
 class RegistrationRequest(BaseModel):
   secret: str
   username: str = Field(min_length=3, max_length=20)
   password: Password_validation
-  first_name: str = Field(max_length=20)
-  last_name: str = Field(max_length=20)
+  first_name: str = Field(min_length=2,max_length=20)
+  last_name: str = Field(min_length=2,max_length=20)
 
 
 
@@ -28,13 +32,12 @@ class UserResponse(BaseModel):
   last_name: str
 
 
-class Loginrequest(BaseModel):
+class LoginRequest(BaseModel):
   username: str
   password :str
 
 class TokenResponse(BaseModel):
   access_token: str
-  refresh_token: str
   token_type: str = "bearer"
   expires_in: int    
 

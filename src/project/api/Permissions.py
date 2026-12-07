@@ -1,0 +1,25 @@
+from enum import IntFlag 
+
+class Permission(IntFlag):
+    NONE= 0
+    VIEW_LIVE_STREAM = 1    #00000001  default permission 
+    MOVE_CAMERA = 2
+    VIEW_SAVED_CLIPS = 4
+    MANAGE_CLIPS = 8
+    MANAGE_USERS = 16
+    MANAGE_ALERTS = 32
+    VIEW_AUDIT_LOGS = 64
+
+
+owner_permissions = (
+     Permission.VIEW_LIVE_STREAM |
+     Permission.MOVE_CAMERA |
+     Permission.VIEW_SAVED_CLIPS |
+     Permission.MANAGE_CLIPS |
+     Permission.MANAGE_USERS |
+     Permission.MANAGE_ALERTS |
+     Permission.VIEW_AUDIT_LOGS
+)
+
+Default_user_permission = Permission.VIEW_LIVE_STREAM
+ 
