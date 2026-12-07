@@ -21,8 +21,8 @@ def main():
   )
   # Camera depends on push notifier but I think I will pass
   # it after Camera migrated from opencv to picamera2
-  camera = Camera(0) 
-  app = Server(camera=camera) 
+  camera = Camera() 
+  app = Server(camera=camera)
   # If the backend ever needs the push notifier we'll pass 
   # it just like camera and attach it on app.state
 
