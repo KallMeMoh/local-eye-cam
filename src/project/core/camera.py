@@ -12,11 +12,11 @@ class Camera:
 
     config = self._cam.create_video_configuration(
       main={
-        "size": (1920, 1080),
+        "size": (1640, 1232),
         "format": "RGB888"
       },
       lores={
-        "size": (640, 360),
+        "size": (640, 480),
         "format": "RGB888"
       },
       controls={"FrameRate": 30.0}
