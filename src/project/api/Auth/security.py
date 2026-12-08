@@ -7,7 +7,7 @@ from pwdlib import PasswordHash
 
 SECRET_KEY = os.environ["JWT_SECRET_KEY"]
 ALGORITHM = 'HS256'
-ACCESS_TOKEN_EXPIRE = timedelta(days=1)
+ACCESS_TOKEN_EXPIRE = timedelta(days=30)
 
 
 password_hash = PasswordHash.recommended()
