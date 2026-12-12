@@ -51,7 +51,6 @@ class AIDetector:
     self.latest_result = self.model(frame, imgsz=640, conf=self.conf, verbose=False)[0]
     labels = self._labels_in_zone(self.latest_result, w, h)
     now = time.time()
-
     has_person = "person" in labels
 
     if labels:
@@ -59,10 +58,10 @@ class AIDetector:
       self.zone_enter_time = self.zone_enter_time or now
       if now - self.zone_enter_time >= self.alert_duration:
         if not self.alert_sent:
-          self._send_event(labels)
+          self._send_event(labels)  
           self.alert_sent = True
         if has_person and not self.recording:
-          self.camera.start_recording()
+          self.camera.start_recording()  
           self.recording = True
     else:
       self.zone_enter_time = None
