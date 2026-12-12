@@ -3,10 +3,16 @@ from contextlib import asynccontextmanager
 from typing import override
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
 from picamera2.outputs import Output
 
 from project.core.camera import Camera
-from .Auth.router import router as auth_router
+
+from .auth.router import router as auth_router
+from .exceptions import AppError
+from .logs.router import router as logs_router
+from .users.router import router as users_router
+
 
 
 class StreamOutput(Output):
@@ -58,7 +64,15 @@ def Server(camera: Camera) -> FastAPI:
 
   app.state.camera = camera
 
+  @app.exception_handler(AppError)
+  def app_error_handler(request, exc: AppError):
+   return JSONResponse(
+  status_code=exc.status_code ,
+   content={"detail": exc.detail})
+
   app.include_router(auth_router)
+  app.include_router(users_router)
+  app.include_router(logs_router)
 
   @app.websocket("/stream")
   async def stream(ws: WebSocket):
@@ -74,6 +88,8 @@ def Server(camera: Camera) -> FastAPI:
       pass
     finally:
       stream_output.unsubscribe(queue)
+
+
 
   @app.get("/ping")
   def ping():
