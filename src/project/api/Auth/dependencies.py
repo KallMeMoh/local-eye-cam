@@ -8,7 +8,7 @@ from project.api.exceptions import UnauthorizedError , ForbiddenError
 from project.storage.database import get_session 
 from project.api.logs.dependencies import get_auditlog_service
 from project.api.logs.service import AuditLogService
-from project.api.permissions import Permission , has_permission
+from project.api.Permissions import Permission , has_permission
 from project.storage.database import get_session 
 from .repository import IAuthRepository
 from .service import AuthService

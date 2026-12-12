@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import APIRouter , Depends , Query , status
 from project.api.auth.dependencies import require_permission
-from project.api.permissions import Permission
+from project.api.Permissions import Permission
 from .dependencies import get_auditlog_service
 from .schemas import LogResponse
 from .service import AuditLogService
