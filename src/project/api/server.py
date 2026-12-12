@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from .exceptions import AppError
-from .Auth.router import router as auth_router
-
+from .auth.router import router as auth_router
+from.users.router import router as users_router
+from.logs.router import router as logs_router
 from project.core.camera import Camera
 
 def Server(camera: Camera) -> FastAPI:
@@ -20,6 +21,8 @@ def Server(camera: Camera) -> FastAPI:
 
 
   app.include_router(auth_router)
+  app.include_router(users_router)
+  app.include_router(logs_router)
 
   @app.get("/ping")
   def ping():

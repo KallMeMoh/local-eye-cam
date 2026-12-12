@@ -1,9 +1,10 @@
 from project.api.exceptions import ForbiddenError , ConflictError , UnauthorizedError
 from project.api.logs.service import AuditLogService
 from typing import Callable
-from project.api.Permissions import owner_permissions , Default_user_permission 
+from project.api.permissions import owner_permissions , Default_user_permission 
 from .schemas import RegistrationRequest, AuthResponse , LoginRequest , UserResponse
-from .security import get_password_hash , verify_password , create_access_token ,ACCESS_TOKEN_EXPIRE
+from .security import (get_password_hash , verify_password , create_access_token ,
+ACCESS_TOKEN_EXPIRE , hash_token)
 from .repository import IAuthRepository
 
 class AuthService:
@@ -82,6 +83,11 @@ class AuthService:
       user ,
       "Logged in" 
     )
+
+
+  def logout(self, username:str)-> None:
+    self.repo.set_token_hash(username , None)
+    self.audit.log(username , "Logged out")
   
 
   
@@ -90,14 +96,9 @@ class AuthService:
         user,
         event: str
     ) -> AuthResponse:
-
-        self.audit.log(user.username, event)
-
-        token = create_access_token(
-            user.username,
-            user.permissions
-        )
-
+        token = create_access_token(user.username)
+        self.repo.set_token_hash(user.username , hash_token(token))
+        self.audit.add_log(user.username, event)
         return AuthResponse(
             access_token=token,
             token_type="bearer",

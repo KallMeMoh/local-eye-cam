@@ -1,16 +1,19 @@
+import hmac
+from typing import Callable
 from fastapi import Depends 
-from project.api.exceptions import UnauthorizedError
+import jwt
 from fastapi.security import HTTPAuthorizationCredentials , HTTPBearer
+from sqlalchemy.orm import Session
+from project.api.exceptions import UnauthorizedError , ForbiddenError
+from project.storage.database import get_session 
 from project.api.logs.dependencies import get_auditlog_service
 from project.api.logs.service import AuditLogService
-import jwt
-from typing import Callable
-from sqlalchemy.orm import Session
+from project.api.permissions import Permission , has_permission
 from project.storage.database import get_session 
 from .repository import IAuthRepository
 from .service import AuthService
-from .security import decode_token
-from project.storage.database import get_session 
+from .security import decode_token , hash_token
+
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -38,13 +41,42 @@ def get_current_user(
 ):
   if credentials is None:
     raise UnauthorizedError("Not authenticated")
+
+  token = credentials.credentials
   try:
-    payload = decode_token(credentials.credentials)
+    payload = decode_token(token)
   except jwt.PyJWTError:
     raise UnauthorizedError("Invalid or expired token")
 
   user = repo.get_user_by_username(payload["sub"])
   if user is None:
     raise UnauthorizedError("User not found")
+
+  if user.token_hash is None or not hmac.compare_digest(
+    user.token_hash , hash_token(token)
+  ):
+    return UnauthorizedError("Session ended, please log in again")
   
   return user
+
+
+
+def require_permission(required: Permission):
+  def checker(user = Depends(get_current_user)):
+    if not has_permission(user.permissions, required):
+      raise ForbiddenError("You don't have permission to do this")
+    return user
+  return checker
+
+
+def require_owner(
+  user = Depends(get_current_user),
+  repo: IAuthRepository = Depends(get_auth_repository)
+):
+  if not repo.is_owner(user.username):
+    raise ForbiddenError("Only owner can do this")
+  return user
+
+
+
+

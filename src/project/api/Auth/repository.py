@@ -10,6 +10,8 @@ class IAuthRepository(ABC):
   @abstractmethod
   def has_owner (self)-> bool:...
 
+  def is_owner(self , username : str)->bool:...
+
   @abstractmethod
   def get_user_by_username(self , username : str)-> User | None: ...
 
@@ -34,3 +36,8 @@ class IAuthRepository(ABC):
   last_name : str,
   permissions: int
  )-> User:...
+
+  @abstractmethod 
+  def set_token_hash(self , username : str ,
+ token_hash:str | None
+  )->None:...

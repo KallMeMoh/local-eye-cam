@@ -1,3 +1,4 @@
+import hashlib
 import os
 from datetime import UTC, datetime, timedelta
 import jwt
@@ -20,19 +21,15 @@ def get_password_hash(password):
   return password_hash.hash(password)
 
 
-def create_access_token(
-    username: str , 
-    permissions : int
-  ) -> str:
-    now = datetime + now(UTC)
+def create_access_token(username: str) -> str:
+   now = datetime.now(UTC)
 
-    payload = {
+   payload = {
       "sub": username,
-      "permissions" : int(permissions),
       "iat": now,
       "exp": now + ACCESS_TOKEN_EXPIRE
     }     
-    return jwt.encode(payload, SECRET_KEY , algorithm= ALGORITHM)
+   return jwt.encode(payload, SECRET_KEY , algorithm= ALGORITHM)
 
 
 
@@ -43,11 +40,13 @@ def decode_token(token: str) -> dict:
     if not payload.get("sub"):
         raise InvalidTokenError("Missing subject")
     
-    permissions = payload.get("permissions")
-    if not isinstance(permissions, int) or isinstance(permissions, bool):
-        raise InvalidTokenError("Invalid permissions")
-
     return payload
+
+
+
+def hash_token(token: str)-> str:
+   return hashlib.sha256(token.encode()).hexdigest()
+   
 
 
 

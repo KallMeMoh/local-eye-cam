@@ -1,5 +1,6 @@
-from pydantic import BaseModel , Field ,ConfigDict , AfterValidator
+from pydantic import BaseModel , Field ,ConfigDict , AfterValidator , field_validator
 from typing import Annotated
+from project.api.permissions import permission_names
 
 def validate_password_strength(value: str) -> str:
   if any(c.isspace() for c in value):
@@ -30,6 +31,16 @@ class UserResponse(BaseModel):
   username: str
   first_name: str
   last_name: str
+  permissions : list[str]
+
+
+  @field_validator("permissions" , mode= "before")
+  @classmethod
+  def permissions_to_names(cls , value):
+    if isinstance(value , int):
+      return permission_names(value)
+    return value
+  
 
 
 class LoginRequest(BaseModel):
