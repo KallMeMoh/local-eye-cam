@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from .repository import IAuditLogRepository
 
+
 class AuditLogService:
   def __init__(self, repo: IAuditLogRepository):
     self.repo = repo

@@ -2,13 +2,37 @@ import logging
 import time
 from threading import Event, Thread
 from typing import Callable
+
 from ultralytics import YOLO
-from project.core.camera import Camera
+
+from project.core.protocols import CameraProtocol
+
 logger = logging.getLogger(__name__)
 zone_margin = 5
-wanted_classes = ["person", "car", "truck", "bus", "motorcycle", "bicycle", "dog", "cat", "bird", "horse"]
+wanted_classes = [
+  "person",
+  "car",
+  "truck",
+  "bus",
+  "motorcycle",
+  "bicycle",
+  "dog",
+  "cat",
+  "bird",
+  "horse",
+]
+
+
 class AIDetector:
-  def __init__(self, camera: Camera, on_event: Callable[[list[str]], None] | None = None, model_path: str = "yolo11n_ncnn_model", alert_duration: float = 1.0, record_tail: float = 10.0, conf: float = 0.4) -> None:
+  def __init__(
+    self,
+    camera: CameraProtocol,
+    on_event: Callable[[list[str]], None] | None = None,
+    model_path: str = "yolo11n_ncnn_model",
+    alert_duration: float = 1.0,
+    record_tail: float = 10.0,
+    conf: float = 0.4,
+  ) -> None:
     self.camera = camera
     self.on_event = on_event
     self.model = YOLO(model_path, task="detect")
@@ -58,10 +82,10 @@ class AIDetector:
       self.zone_enter_time = self.zone_enter_time or now
       if now - self.zone_enter_time >= self.alert_duration:
         if not self.alert_sent:
-          self._send_event(labels)  
+          self._send_event(labels)
           self.alert_sent = True
         if has_person and not self.recording:
-          self.camera.start_recording()  
+          self.camera.start_recording()
           self.recording = True
     else:
       self.zone_enter_time = None
@@ -69,11 +93,20 @@ class AIDetector:
     if has_person:
       self.person_last_seen = now
 
-    if self.recording and not has_person and now - self.person_last_seen >= self.record_tail:
+    if (
+      self.recording
+      and not has_person
+      and now - self.person_last_seen >= self.record_tail
+    ):
       self.camera.stop_recording()
       self.recording = False
 
-    if self.alert_sent and not labels and not self.recording and now - self.last_seen >= self.record_tail:
+    if (
+      self.alert_sent
+      and not labels
+      and not self.recording
+      and now - self.last_seen >= self.record_tail
+    ):
       self.alert_sent = False
 
   def _loop(self) -> None:
