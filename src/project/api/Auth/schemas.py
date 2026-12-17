@@ -1,5 +1,7 @@
-from pydantic import BaseModel , Field ,ConfigDict , AfterValidator
 from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
 
 def validate_password_strength(value: str) -> str:
   if any(c.isspace() for c in value):
@@ -10,7 +12,11 @@ def validate_password_strength(value: str) -> str:
     raise ValueError("Password must contain at least one symbol")
   return value
 
-Password_validation = Annotated[str, Field(min_length=8 , max_length=40 ) , AfterValidator(validate_password_strength)]
+
+Password_validation = Annotated[
+  str, Field(min_length=8, max_length=40), AfterValidator(validate_password_strength)
+]
+
 
 class RegistrationRequest(BaseModel):
   secret: str
@@ -20,9 +26,8 @@ class RegistrationRequest(BaseModel):
   last_name: str = Field(max_length=20)
 
 
-
 class UserResponse(BaseModel):
-  model_config = ConfigDict(from_attributes= True)
+  model_config = ConfigDict(from_attributes=True)
   username: str
   first_name: str
   last_name: str
@@ -30,17 +35,15 @@ class UserResponse(BaseModel):
 
 class Loginrequest(BaseModel):
   username: str
-  password :str
+  password: str
+
 
 class TokenResponse(BaseModel):
   access_token: str
   refresh_token: str
   token_type: str = "bearer"
-  expires_in: int    
+  expires_in: int
+
 
 class AuthResponse(TokenResponse):
   user: UserResponse
-
-
-
-
