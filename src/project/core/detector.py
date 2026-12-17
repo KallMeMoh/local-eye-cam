@@ -5,7 +5,7 @@ from typing import Callable
 
 from ultralytics import YOLO
 
-from project.core.camera import Camera
+from project.core.protocols import CameraProtocol
 
 logger = logging.getLogger(__name__)
 zone_margin = 5
@@ -26,7 +26,7 @@ wanted_classes = [
 class AIDetector:
   def __init__(
     self,
-    camera: Camera,
+    camera: CameraProtocol,
     on_event: Callable[[list[str]], None] | None = None,
     model_path: str = "yolo11n_ncnn_model",
     alert_duration: float = 1.0,
