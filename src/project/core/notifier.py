@@ -24,7 +24,7 @@ class PushNotifier:
     try:
       _ = messaging.send_each_for_multicast(multicast_message=msg)
     finally:
-      return
+      return 
 
   # If we happen to need another method that uses the session 
   # I say we move them to a repository layer
