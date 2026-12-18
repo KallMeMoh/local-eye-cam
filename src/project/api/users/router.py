@@ -6,7 +6,7 @@ from .dependencies import get_users_service
 from .schemas import PermissionsRequest
 from .service import UsersService
 
-router = APIRouter(prefix="/users", tags=["users"] , dependencies= Depends(require_owner))
+router = APIRouter(prefix="/users", tags=["users"] , dependencies= [Depends(require_owner)])
 
 usersService = Annotated[UsersService , Depends(get_users_service)]
 
