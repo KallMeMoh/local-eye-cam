@@ -4,7 +4,7 @@ import uvicorn
 
 from project.api.server import Server
 from project.constants import API_PORT, FCM_KEY_PATH
-from project.core.camera import Camera, StreamOutput
+from project.core.camera.camera import Camera, StreamOutput
 from project.core.detector import AIDetector
 from project.core.notifier import PushNotifier
 from project.storage.database import SessionFactory, engine, init_db
