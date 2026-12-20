@@ -1,11 +1,46 @@
+from asyncio import AbstractEventLoop, Queue
 from time import time
-from typing import final
+from typing import final, override
 
 from picamera2 import Picamera2
 from picamera2.encoders import MJPEGEncoder
-from picamera2.outputs import CircularOutput2, PyavOutput
+from picamera2.outputs import CircularOutput2, Output, PyavOutput
 
 from project.core.protocols import Broadcaster
+
+
+class StreamOutput(Output):
+  def __init__(self):
+    self._queues: set[Queue[bytes]] = set[Queue[bytes]]()
+    self._loop: AbstractEventLoop | None = None
+    super().__init__()
+
+  @override
+  def outputframe(
+    self, frame: bytes, keyframe=True, timestamp=None, packet=None, audio=False
+  ):
+    if self._loop:
+      _ = self._loop.call_soon_threadsafe(self._publish, frame)
+
+  def _publish(self, frame: bytes):
+    for q in self._queues:
+      if q.full():
+        _ = q.get_nowait()
+      q.put_nowait(frame)
+
+  def bind_loop(self, loop: AbstractEventLoop):
+    if self._loop:
+      raise RuntimeError("Already bind to a loop")
+    self._loop = loop
+
+  def unbind_loop(self):
+    self._loop = None
+
+  def subscribe(self, q: Queue[bytes]):
+    self._queues.add(q)
+
+  def unsubscribe(self, q: Queue[bytes]):
+    self._queues.discard(q)
 
 
 @final
