@@ -1,12 +1,14 @@
 import logging
+
 import uvicorn
 
+from project.api.server import Server
+from project.constants import API_PORT, FCM_KEY_PATH
 from project.core.camera import Camera
 from project.core.detector import AIDetector
-from project.constants import API_PORT, FCM_KEY_PATH
-from project.api.server import Server
 from project.core.notifier import PushNotifier
-from project.storage.database import SessionFactory, engine, init_db 
+from project.storage.database import SessionFactory, engine, init_db
+
 
 def main():
   logging.basicConfig(
@@ -17,12 +19,11 @@ def main():
   init_db()
 
   push_notifier: PushNotifier = PushNotifier(
-    key_path=FCM_KEY_PATH, 
-    SessionFactory=SessionFactory
+    key_path=FCM_KEY_PATH, SessionFactory=SessionFactory
   )
   # Camera depends on push notifier but I think I will pass
   # it after Camera migrated from opencv to picamera2
-  camera = Camera() 
+  camera = Camera()
 
   def on_detection(labels: list[str]) -> None:
     push_notifier.broadcast(
@@ -30,12 +31,13 @@ def main():
       body=f"Detected: {', '.join(labels)}",
       data={"labels": ",".join(labels)},
     )
+
   detector: AIDetector | None = None
   try:
     detector = AIDetector(camera=camera, on_event=on_detection)
     detector.start()
     app = Server(camera=camera)
-    # If the backend ever needs the push notifier we'll pass 
+    # If the backend ever needs the push notifier we'll pass
     # it just like camera and attach it on app.state
 
     uvicorn.run(
@@ -46,13 +48,14 @@ def main():
       backlog=16,
       timeout_keep_alive=5,
       timeout_graceful_shutdown=3,
-      log_config=None
+      log_config=None,
     )
   finally:
     if detector is not None:
       detector.stop()
     camera.release()
     engine.dispose()
+
 
 if __name__ == "__main__":
   main()

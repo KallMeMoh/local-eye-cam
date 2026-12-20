@@ -14,7 +14,6 @@ from .logs.router import router as logs_router
 from .users.router import router as users_router
 
 
-
 class StreamOutput(Output):
   def __init__(self):
     self._queues: set[Queue[bytes]] = set[Queue[bytes]]()
@@ -22,7 +21,9 @@ class StreamOutput(Output):
     super().__init__()
 
   @override
-  def outputframe(self, frame: bytes, keyframe=True, timestamp=None, packet=None, audio=False): 
+  def outputframe(
+    self, frame: bytes, keyframe=True, timestamp=None, packet=None, audio=False
+  ):
     if self._loop:
       _ = self._loop.call_soon_threadsafe(self._publish, frame)
 
@@ -31,7 +32,7 @@ class StreamOutput(Output):
       if q.full():
         _ = q.get_nowait()
       q.put_nowait(frame)
-  
+
   def bind_loop(self, loop: AbstractEventLoop):
     if self._loop:
       raise RuntimeError("Already bind to a loop")
@@ -42,9 +43,10 @@ class StreamOutput(Output):
 
   def subscribe(self, q: Queue[bytes]):
     self._queues.add(q)
-  
+
   def unsubscribe(self, q: Queue[bytes]):
     self._queues.discard(q)
+
 
 def Server(camera: Camera) -> FastAPI:
   stream_output = StreamOutput()
@@ -66,9 +68,7 @@ def Server(camera: Camera) -> FastAPI:
 
   @app.exception_handler(AppError)
   def app_error_handler(request, exc: AppError):
-   return JSONResponse(
-  status_code=exc.status_code ,
-   content={"detail": exc.detail})
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
   app.include_router(auth_router)
   app.include_router(users_router)
@@ -88,8 +88,6 @@ def Server(camera: Camera) -> FastAPI:
       pass
     finally:
       stream_output.unsubscribe(queue)
-
-
 
   @app.get("/ping")
   def ping():

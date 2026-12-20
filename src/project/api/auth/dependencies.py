@@ -1,43 +1,45 @@
 import hmac
 from typing import Callable
-from fastapi import Depends 
+
 import jwt
-from fastapi.security import HTTPAuthorizationCredentials , HTTPBearer
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from project.api.permissions import Permission, has_permission
 from sqlalchemy.orm import Session
-from project.api.exceptions import UnauthorizedError , ForbiddenError
-from project.storage.database import get_session 
+
+from project.api.exceptions import ForbiddenError, UnauthorizedError
 from project.api.logs.dependencies import get_auditlog_service
 from project.api.logs.service import AuditLogService
-from project.api.permissions import Permission , has_permission
-from project.storage.database import get_session 
-from .repository import IAuthRepository
-from .service import AuthService
-from .security import decode_token , hash_token
+from project.storage.database import get_session
 
+from .repository import IAuthRepository
+from .security import decode_token, hash_token
+from .service import AuthService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
-def get_auth_repository(session: Session = Depends(get_session))->IAuthRepository:
-  #return AuthRepository(session)
+
+def get_auth_repository(session: Session = Depends(get_session)) -> IAuthRepository:
+  # return AuthRepository(session)
   pass
 
-def get_secret_verifier()-> Callable[[str],bool]:
+
+def get_secret_verifier() -> Callable[[str], bool]:
   # qr_verify_method
   pass
 
 
 def get_auth_service(
-  repo : IAuthRepository= Depends(get_auth_repository),
-  verifier : Callable[[str],bool] = Depends(get_secret_verifier),
-  log : AuditLogService = Depends(get_auditlog_service)
-)-> AuthService:
-  return AuthService(repo , verifier, log)
-
+  repo: IAuthRepository = Depends(get_auth_repository),
+  verifier: Callable[[str], bool] = Depends(get_secret_verifier),
+  log: AuditLogService = Depends(get_auditlog_service),
+) -> AuthService:
+  return AuthService(repo, verifier, log)
 
 
 def get_current_user(
-  credentials : HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-  repo: IAuthRepository = Depends(get_auth_repository)
+  credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+  repo: IAuthRepository = Depends(get_auth_repository),
 ):
   if credentials is None:
     raise UnauthorizedError("Not authenticated")
@@ -53,30 +55,25 @@ def get_current_user(
     raise UnauthorizedError("User not found")
 
   if user.token_hash is None or not hmac.compare_digest(
-    user.token_hash , hash_token(token)
+    user.token_hash, hash_token(token)
   ):
     raise UnauthorizedError("Session ended, please log in again")
-  
+
   return user
 
 
-
 def require_permission(required: Permission):
-  def checker(user = Depends(get_current_user)):
+  def checker(user=Depends(get_current_user)):
     if not has_permission(user.permissions, required):
       raise ForbiddenError("You don't have permission to do this")
     return user
+
   return checker
 
 
 def require_owner(
-  user = Depends(get_current_user),
-  repo: IAuthRepository = Depends(get_auth_repository)
+  user=Depends(get_current_user), repo: IAuthRepository = Depends(get_auth_repository)
 ):
   if not repo.is_owner(user.username):
     raise ForbiddenError("Only owner can do this")
   return user
-
-
-
-

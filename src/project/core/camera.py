@@ -5,21 +5,16 @@ from picamera2 import Picamera2
 from picamera2.encoders import MJPEGEncoder
 from picamera2.outputs import CircularOutput2, Output, PyavOutput
 
+
 @final
-class Camera: 
+class Camera:
   def __init__(self) -> None:
     self._cam = Picamera2()
 
     config = self._cam.create_video_configuration(
-      main={
-        "size": (1640, 1232),
-        "format": "RGB888"
-      },
-      lores={
-        "size": (640, 480),
-        "format": "RGB888"
-      },
-      controls={"FrameRate": 30.0}
+      main={"size": (1640, 1232), "format": "RGB888"},
+      lores={"size": (640, 480), "format": "RGB888"},
+      controls={"FrameRate": 30.0},
     )
 
     # when the model detects motion we'll have 1 second earlier of the footage
@@ -28,9 +23,9 @@ class Camera:
 
     self._cam.start_recording(
       name="main",
-      encoder= MJPEGEncoder(),
+      encoder=MJPEGEncoder(),
       output=[self._streamGate, self._diskGate],
-      config=config
+      config=config,
     )
 
   def attach_stream(self, stream: Output):

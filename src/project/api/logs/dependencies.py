@@ -10,7 +10,7 @@ from .service import AuditLogService
 def get_auditlog_repository(
   session: Session = Depends(get_session),
 ) -> IAuditLogRepository:
-  raise NotImplementedError   
+  raise NotImplementedError
 
 
 def get_auditlog_service(
