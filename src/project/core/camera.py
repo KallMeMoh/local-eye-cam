@@ -3,7 +3,9 @@ from typing import final
 
 from picamera2 import Picamera2
 from picamera2.encoders import MJPEGEncoder
-from picamera2.outputs import CircularOutput2, Output, PyavOutput
+from picamera2.outputs import CircularOutput2, PyavOutput
+
+from project.core.protocols import Broadcaster
 
 
 @final
@@ -28,7 +30,7 @@ class Camera:
       config=config,
     )
 
-  def attach_stream(self, stream: Output):
+  def attach_stream(self, stream: Broadcaster):
     self._streamGate.open_output(stream)
 
   def remove_stream(self):
