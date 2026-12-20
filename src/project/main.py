@@ -4,7 +4,7 @@ import uvicorn
 
 from project.api.server import Server
 from project.constants import API_PORT, FCM_KEY_PATH
-from project.core.camera import Camera
+from project.core.camera import Camera, StreamOutput
 from project.core.detector import AIDetector
 from project.core.notifier import PushNotifier
 from project.storage.database import SessionFactory, engine, init_db
@@ -36,7 +36,7 @@ def main():
   try:
     detector = AIDetector(camera=camera, on_event=on_detection)
     detector.start()
-    app = Server(camera=camera)
+    app = Server(camera=camera, stream_source=StreamOutput())
     # If the backend ever needs the push notifier we'll pass
     # it just like camera and attach it on app.state
 
