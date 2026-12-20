@@ -4,7 +4,8 @@ import uvicorn
 
 from project.api.server import Server
 from project.constants import API_PORT, FCM_KEY_PATH
-from project.core.camera.camera import Camera, StreamOutput
+from project.core.camera.camera import StreamOutput
+from project.core.camera.factory import CameraFactory
 from project.core.detector import AIDetector
 from project.core.notifier import PushNotifier
 from project.storage.database import SessionFactory, engine, init_db
@@ -23,7 +24,7 @@ def main():
   )
   # Camera depends on push notifier but I think I will pass
   # it after Camera migrated from opencv to picamera2
-  camera = Camera()
+  camera = CameraFactory.create_camera()
 
   def on_detection(labels: list[str]) -> None:
     push_notifier.broadcast(
