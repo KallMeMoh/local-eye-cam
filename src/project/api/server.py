@@ -6,12 +6,12 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from picamera2.outputs import Output
 
+from project.api.auth.router import router as auth_router
+from project.api.exceptions import AppError
+from project.api.logs.router import router as logs_router
+from project.api.users.router import router as users_router
 from project.core.camera import Camera
-
-from .auth.router import router as auth_router
-from .exceptions import AppError
-from .logs.router import router as logs_router
-from .users.router import router as users_router
+from project.core.protocols import Broadcaster
 
 
 class StreamOutput(Output):
@@ -48,19 +48,17 @@ class StreamOutput(Output):
     self._queues.discard(q)
 
 
-def Server(camera: Camera) -> FastAPI:
-  stream_output = StreamOutput()
-
+def Server(camera: Camera, stream_source: Broadcaster) -> FastAPI:
   @asynccontextmanager
   async def lifespan(_: FastAPI):
-    stream_output.bind_loop(get_running_loop())
-    camera.attach_stream(stream_output)
+    stream_source.bind_loop(get_running_loop())
+    camera.attach_stream(stream_source)
 
     try:
       yield
     finally:
       camera.remove_stream()
-      stream_output.unbind_loop()
+      stream_source.unbind_loop()
 
   app = FastAPI(lifespan=lifespan)
 
@@ -79,7 +77,7 @@ def Server(camera: Camera) -> FastAPI:
     # TODO: check th token
     await ws.accept()
     queue: Queue[bytes] = Queue[bytes](maxsize=1)
-    stream_output.subscribe(queue)
+    stream_source.subscribe(queue)
     try:
       while True:
         frame = await queue.get()
@@ -87,7 +85,7 @@ def Server(camera: Camera) -> FastAPI:
     except WebSocketDisconnect:
       pass
     finally:
-      stream_output.unsubscribe(queue)
+      stream_source.unsubscribe(queue)
 
   @app.get("/ping")
   def ping():
