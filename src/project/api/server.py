@@ -8,11 +8,10 @@ from project.api.auth.router import router as auth_router
 from project.api.exceptions import AppError
 from project.api.logs.router import router as logs_router
 from project.api.users.router import router as users_router
-from project.core.camera import Camera
-from project.core.protocols import Broadcaster
+from project.core.protocols import Broadcaster, CameraProtocol
 
 
-def Server(camera: Camera, stream_source: Broadcaster) -> FastAPI:
+def Server(camera: CameraProtocol, stream_source: Broadcaster) -> FastAPI:
   @asynccontextmanager
   async def lifespan(_: FastAPI):
     stream_source.bind_loop(get_running_loop())
