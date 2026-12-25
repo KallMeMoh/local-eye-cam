@@ -4,6 +4,7 @@ from typing import Callable
 import jwt
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import WebSocket , WebSocketException , status
 from project.api.permissions import Permission, has_permission
 from sqlalchemy.orm import Session
 
@@ -77,3 +78,23 @@ def require_owner(
   if not repo.is_owner(user.username):
     raise ForbiddenError("Only owner can do this")
   return user
+
+
+def get_current_user_ws(
+    ws: WebSocket ,
+    repo : IAuthRepository = Depends(get_auth_repository)
+):
+  authorization = ws.headers.get("Authorization")
+  if authorization is None:
+    raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)       
+  scheme, _, token = authorization.partition(" ")
+  if scheme.lower() != "bearer" or not token:
+    raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)
+  credentials = HTTPAuthorizationCredentials(
+  scheme= scheme,
+  credentials= token
+  )
+  try:
+    return get_current_user(credentials=credentials , repo= repo)
+  except UnauthorizedError:
+    raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)

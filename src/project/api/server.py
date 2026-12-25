@@ -1,7 +1,7 @@
 from asyncio import Queue, get_running_loop
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect , Depends
 from fastapi.responses import JSONResponse
 
 from project.api.auth.router import router as auth_router
@@ -9,6 +9,7 @@ from project.api.exceptions import AppError
 from project.api.logs.router import router as logs_router
 from project.api.users.router import router as users_router
 from project.core.protocols import Broadcaster, CameraProtocol
+from project.api.auth.dependencies import get_current_user_ws
 
 
 def Server(camera: CameraProtocol, stream_source: Broadcaster) -> FastAPI:
@@ -36,8 +37,9 @@ def Server(camera: CameraProtocol, stream_source: Broadcaster) -> FastAPI:
   app.include_router(logs_router)
 
   @app.websocket("/stream")
-  async def stream(ws: WebSocket):
-    # TODO: check th token
+  async def stream(
+     ws: WebSocket , 
+     user= Depends(get_current_user_ws)):
     await ws.accept()
     queue: Queue[bytes] = Queue[bytes](maxsize=1)
     stream_source.subscribe(queue)
